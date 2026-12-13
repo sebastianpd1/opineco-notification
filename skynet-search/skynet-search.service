@@ -1,0 +1,16 @@
+[Unit]
+Description=Skynet Search polling
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/opineco-notification/skynet-search
+EnvironmentFile=%h/.config/skynet-search.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/opineco-notification/normalizador/.venv/bin/python worker.py
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
