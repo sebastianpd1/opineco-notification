@@ -1,5 +1,7 @@
 # Normalizador de impresoras
 
+> Documentación completa (rutas, funcionamiento, decisiones y pendientes): [DOCUMENTACION.md](DOCUMENTACION.md)
+
 ## Normalizador web (recomendado)
 
 Página para normalizar a mano, grupo por grupo, con ayuda de Google:
