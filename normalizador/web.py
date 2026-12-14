@@ -701,6 +701,25 @@ def verificar_en_google(g, consulta=None):
     clave = g["clave"]
     variaciones = [v["texto"] for v in g["variaciones"]]
     consulta = consulta or f"{g['marca']} {variaciones[0] if variaciones else clave.split('|')[1]} impresora"
+    if os.getenv("SKYNET_SEARCH_URL"):
+        from urllib.request import Request, urlopen
+        url = os.environ["SKYNET_SEARCH_URL"].rstrip("/") + "/v1/jobs"
+        if not url.startswith("https://"):
+            raise RuntimeError("Skynet Search requiere HTTPS")
+        headers = {"Authorization": "Bearer " + os.environ["SKYNET_SEARCH_TOKEN"],
+                   "Content-Type": "application/json"}
+        payload = {"tipo": "impresora", "marca": g["marca"], "consulta": consulta,
+                   "variaciones": variaciones or [clave.split("|")[1]]}
+        with urlopen(Request(url, json.dumps(payload).encode(), headers), timeout=15) as response:
+            job = json.load(response)
+        deadline = time.monotonic() + 1250
+        while job["state"] in ("queued", "running") and time.monotonic() < deadline:
+            time.sleep(3)
+            with urlopen(Request(url + "/" + job["id"], headers=headers), timeout=15) as response:
+                job = json.load(response)
+        if job["state"] != "done":
+            raise RuntimeError("Skynet Search: " + (job.get("error") or "tiempo de espera agotado"))
+        return job["result"]
     resultados = buscar_google(consulta)
     candidatos, explicacion = preguntar_agente(g["marca"], variaciones, resultados)
     # Anti-alucinación: cada candidato debe aparecer (sin espacios ni guiones) en los resultados reales.
