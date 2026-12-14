@@ -225,6 +225,18 @@ function Grupo({ clave, principal, version, avisar, alNormalizar }) {
   const [editando, setEditando] = useState(null);  // { llave, valor }: variación que corriges en su línea
   const [google, setGoogle] = useState(null);
   const [buscando, setBuscando] = useState(false);
+  const [captcha, setCaptcha] = useState(false);
+  useEffect(() => {
+    if (!buscando) { setCaptcha(false); return; }
+    let activo = true;
+    const timer = setInterval(async () => {
+      try {
+        const r = await api("/api/google/espera");
+        if (activo) setCaptcha(!!r.captcha);
+      } catch {}
+    }, 3000);
+    return () => { activo = false; clearInterval(timer); };
+  }, [buscando]);
   const [error, setError] = useState("");
   const [sel, setSel] = useState(0);          // variación seleccionada para el teclado (parte en la ★)
   const enviando = useRef(false);
@@ -333,7 +345,7 @@ function Grupo({ clave, principal, version, avisar, alNormalizar }) {
           ${buscando ? "Buscando…" : "Buscar y verificar en Google"}</button>
       </div>
       <div class="nota">${buscando
-        ? "Buscando y revisando fuentes. Si aparece una ventana local de Google con un CAPTCHA, resuélvelo allí."
+        ? captcha ? html`<strong role="alert">Google pide un CAPTCHA. Abre Jump Desktop → Mac Pro → agentes y resuélvelo en Chrome. La búsqueda continuará sola. El plazo total es de cinco minutos.</strong>` : "Buscando y revisando fuentes. Si aparece una ventana local de Google con un CAPTCHA, resuélvelo allí."
         : "El agente deja arriba lo que encuentre; tú lo corriges y apruebas."}</div>
       ${error && html`<div class="error">${error}</div>`}
     </div>
