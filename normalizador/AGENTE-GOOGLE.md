@@ -1,5 +1,17 @@
 # Agente de Google del normalizador: cómo funciona, con su código
 
+## Servicio remoto Skynet Search
+
+El normalizador configurado con Skynet envía las consultas públicas al núcleo de Personal Digital en Railway. El puente de Ubuntu del Mac Pro recoge el trabajo por polling. Chromium se ejecuta sin ventana en esa VM. Si Google pide CAPTCHA, el modo personal de impresoras usa Claude WebSearch, muestra sus fuentes y deja `en_google` en falso. El campo `en_fuentes` indica una coincidencia textual en el proveedor indicado. Siempre corresponde revisar y aprobar el modelo manualmente.
+
+La configuración local del MacBook se detecta por el archivo privado `~/Documents/ChatGPT/Filemaker Detatchment/search-scada/.private/normalizador`. Para otros clientes, asignar una clave propia de búsqueda por aplicación. Configurar `SKYNET_SEARCH_URL=https://nucleo-api-production-f83e1458.up.railway.app/search` y `SKYNET_SEARCH_TOKEN` en el proceso servidor. Guardar en Railway solo la huella SHA-256 de cada clave dentro de `SEARCH_APP_TOKENS`. Nunca incluir secretos en el frontend. El modo personal es para un solo operador.
+
+- **API** — Enviar `POST /search/v1/jobs` con autorización Bearer y cuerpo `{"tipo":"impresora","marca":"Brother","variaciones":["HL-1212W"]}`. Consultar `GET /search/v1/jobs/{id}` cada tres segundos hasta `done` o `failed`. Los resultados están disponibles hasta 24 horas. Para Google estricto usar `{"tipo":"google","consulta":"Brother HL-1212W"}`, que puede devolver `captcha`.
+- **MCP** — [Adaptador stdio](https://github.com/sebastianpd1/personal-digital/blob/main/modulos/01-nucleo/search/mcp_search.py) con `mcp==1.30.0` y las mismas variables. Herramientas `buscar_google`, `verificar_impresora` y `consultar_busqueda`. Las respuestas pueden venir como JSON en contenido de texto.
+- **Operación** — [Configuración del puente y cola](https://github.com/sebastianpd1/personal-digital/tree/main/modulos/01-nucleo/search). El botón usa el flujo local descrito abajo si se inicia sin archivo privado ni variables de servicio.
+
+## Flujo local original
+
 Es el botón **Buscar y verificar en Google** del normalizador web. Hace cuatro cosas:
 
 1. Abre **Chrome** (con Playwright, no Safari).
