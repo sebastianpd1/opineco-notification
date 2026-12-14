@@ -1,3 +1,9 @@
+# Integración elegida para Skynet
+
+Usar el [puente de Personal Digital](https://github.com/sebastianpd1/personal-digital/pull/1) y el cambio en normalizador/web.py. Configurar SKYNET_SEARCH_URL=https://nucleo-api-production-f83e1458.up.railway.app/search y SKYNET_SEARCH_TOKEN exclusivo del normalizador una vez validado el núcleo. El cliente agrega /v1/jobs. El token del puente nunca se entrega a la aplicación.
+
+El servidor, la base SQLite y el worker independiente que se describen abajo son un prototipo alternativo. No desplegarlos junto al puente.
+
 # Skynet Search
 
 Un servicio independiente para backends y agentes de Skynet. El Mac Pro solo inicia conexiones salientes. No se exponen puertos en Linux y no se modifica inventario.
