@@ -696,6 +696,9 @@ Responde SOLO con JSON, sin texto antes ni después:
     return datos.get("candidatos") or [], datos.get("explicacion", "")
 
 
+captcha_hasta = 0.0
+
+
 def verificar_en_google(g, consulta=None):
     """g = grupo(...) ya leído; esto corre fuera del candado porque tarda (Google + agente)."""
     clave = g["clave"]
@@ -719,8 +722,11 @@ def verificar_en_google(g, consulta=None):
                    "variaciones": variaciones or [clave.split("|")[1]]}
         with urlopen(Request(url, json.dumps(payload).encode(), headers), timeout=15) as response:
             job = json.load(response)
+        global captcha_hasta
         deadline = time.monotonic() + 1250
         while job["state"] in ("queued", "running") and time.monotonic() < deadline:
+            if job.get("action_required") == "captcha":
+                captcha_hasta = time.monotonic() + 6
             time.sleep(3)
             with urlopen(Request(url + "/" + job["id"], headers=headers), timeout=15) as response:
                 job = json.load(response)
@@ -756,6 +762,8 @@ class Manejador(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         p = {k: v[0] for k, v in parse_qs(u.query).items()}
         try:
+            if u.path == "/api/google/espera":
+                return self.responder({"captcha": time.monotonic() < captcha_hasta})
             if u.path == "/favicon.ico":
                 return self.responder(b"", 204, "image/x-icon")
             if u.path in ("/", "/index.html"):
