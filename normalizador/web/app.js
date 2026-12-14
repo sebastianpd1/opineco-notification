@@ -314,12 +314,12 @@ function Grupo({ clave, principal, version, avisar, alNormalizar }) {
         <div class="chips">
           ${google.candidatos.map((c) => html`
             <span class=${"chip " + (c.en_google ? "ok" : "dudoso")} onClick=${() => setNombre(c.nombre)}
-              title=${c.en_google ? "Aparece en los resultados de Google" : "No aparece tal cual en los resultados: revísalo"}>
+              title=${!c.en_google && c.en_fuentes ? "Coincide con otra fuente web, sin confirmar en Google" : c.en_google ? "Aparece en los resultados de Google" : "No aparece tal cual en los resultados: revísalo"}>
               ${c.en_google ? "✓ " : "⚠ "}${c.nombre}</span>`)}
         </div>
         ${google.explicacion && html`<div class="nota" style=${{ marginTop: "6px" }}>${google.explicacion}</div>`}
-        <details style=${{ marginTop: "6px" }}><summary class="nota">Resultados de Google (${google.resultados.length})</summary>
-          <ol class="resultados">${google.resultados.map((r, i) => html`<li key=${i}><b>${r.titulo}</b> — ${r.texto}</li>`)}</ol>
+        <details style=${{ marginTop: "6px" }}><summary class="nota">Resultados de ${google.proveedor || "Google"} (${google.resultados.length})</summary>
+          <ol class="resultados">${google.resultados.map((r, i) => html`<li key=${i}><b>${r.titulo}</b> — ${r.texto} ${/^https?:\/\//i.test(r.url || "") && html`<a href=${r.url} target="_blank" rel="noopener noreferrer">Fuente</a>`}</li>`)}</ol>
         </details>`}
       ${g.ya_normalizados.length > 0 && html`
         <div class="nota" style=${{ marginTop: "8px" }}>Nombres ya usados en este grupo (toca uno para reutilizarlo):</div>
@@ -333,7 +333,7 @@ function Grupo({ clave, principal, version, avisar, alNormalizar }) {
           ${buscando ? "Buscando…" : "Buscar y verificar en Google"}</button>
       </div>
       <div class="nota">${buscando
-        ? "Se abre Chrome, busca y un agente revisa los resultados (30–90 s). Si Google pide captcha, resuélvelo en esa ventana."
+        ? "Buscando y revisando fuentes. Si aparece una ventana local de Google con un CAPTCHA, resuélvelo allí."
         : "El agente deja arriba lo que encuentre; tú lo corriges y apruebas."}</div>
       ${error && html`<div class="error">${error}</div>`}
     </div>
